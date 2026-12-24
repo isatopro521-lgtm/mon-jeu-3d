@@ -94,12 +94,50 @@ const FICHIERS = [
   'audio/film/voix-27.mp3',
 ];
 
+// Fabobine, le studio d'animation (dossier studio/). Liste à part : le zip itch.io n'a pas ce dossier, et une
+// absence ici ne doit pas empêcher le jeu de fonctionner hors ligne.
+const FICHIERS_STUDIO = [
+  'studio/index.html',
+  'studio/installer.html',
+  'studio/studio.css',
+  'studio/manifest.webmanifest',
+  'studio/icones/logo.svg',
+  'studio/icones/favicon-32.png',
+  'studio/icones/apple-touch-icon-180.png',
+  'studio/icones/icone-192.png',
+  'studio/icones/icone-512.png',
+  'studio/icones/icone-maskable-512.png',
+  'studio/js/accueil.js',
+  'studio/js/affiche.js',
+  'studio/js/app.js',
+  'studio/js/cinema.js',
+  'studio/js/decors.js',
+  'studio/js/dessin.js',
+  'studio/js/editeur.js',
+  'studio/js/export.js',
+  'studio/js/histoires.js',
+  'studio/js/installation.js',
+  'studio/js/lecteur.js',
+  'studio/js/modeles.js',
+  'studio/js/musique.js',
+  'studio/js/page-installer.js',
+  'studio/js/persos.js',
+  'studio/js/projet.js',
+  'studio/js/rendu.js',
+  'studio/js/seance.js',
+  'studio/js/stockage.js',
+  'studio/js/ui.js',
+];
+
 const urlIndex = new URL('index.html', self.registration.scope).href;
 const urlRacine = new URL('./', self.registration.scope).href;
+const urlStudio = new URL('studio/', self.registration.scope).href;
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    // le studio à part : s'il manque (zip itch.io), le jeu s'installe quand même
+    await cache.addAll(FICHIERS_STUDIO.map((f) => new Request(f, { cache: 'reload' }))).catch(() => {});
     // 'reload' : ignore le cache HTTP du navigateur pour récupérer la toute dernière version
     await cache.addAll(FICHIERS.map((f) => new Request(f, { cache: 'reload' })));
     await self.skipWaiting();
@@ -121,7 +159,12 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return; // classement en ligne, etc. : navigateur seul
   if (!requete.url.startsWith(self.registration.scope)) return;
 
-  if (requete.mode === 'navigate' || url.href.split('?')[0] === urlIndex || EN_DEVELOPPEMENT) {
+  // « …/studio » sans barre finale : les chemins relatifs de la page seraient faux
+  if (requete.mode === 'navigate' && url.href.split(/[?#]/)[0] === urlStudio.slice(0, -1)) {
+    e.respondWith(Response.redirect(urlStudio + url.search)); return;
+  }
+  // Le studio passe par le réseau d'abord (fichiers légers) : jamais d'anciens modules avec une page neuve
+  if (requete.mode === 'navigate' || url.href.startsWith(urlStudio) || url.href.split('?')[0] === urlIndex || EN_DEVELOPPEMENT) {
     e.respondWith(reseauDAbord(requete));
   } else {
     e.respondWith(cacheDAbord(requete));
@@ -132,6 +175,7 @@ self.addEventListener('fetch', (e) => {
 function cle(requete) {
   const sansParam = requete.url.split('?')[0].split('#')[0];
   if (requete.mode === 'navigate' && (sansParam === urlRacine || sansParam === urlIndex)) return urlIndex;
+  if (sansParam === urlStudio) return urlStudio + 'index.html';
   return sansParam === requete.url ? requete : sansParam;
 }
 
@@ -143,7 +187,7 @@ async function reseauDAbord(requete) {
     return reponse;
   } catch (erreur) {
     const enCache = await cache.match(cle(requete), { ignoreSearch: true })
-      ?? (requete.mode === 'navigate' ? await cache.match(urlIndex) : undefined);
+      ?? (requete.mode === 'navigate' && !requete.url.startsWith(urlStudio) ? await cache.match(urlIndex) : undefined);
     if (enCache) return enCache;
     throw erreur;
   }
