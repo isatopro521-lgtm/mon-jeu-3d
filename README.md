@@ -315,6 +315,26 @@ modèles simplifiés (test du mode de secours).
 Pour le film, `film.html?debug` expose `window.film` (`avancer(secondes)` pour avancer sans attendre) et
 `film.html?capture` permet d'enregistrer une vidéo image par image (`window.film.image(1/30)`).
 
+## Fabobine, le studio d'animation
+
+Un site gratuit pour fabriquer ses propres films, séries et vidéos courtes animés, à côté du jeu :
+https://isatopro521-lgtm.github.io/mon-jeu-3d/studio/
+
+- **Machine à histoires** : un genre, un héros, un lieu, un problème (ou « Surprise ! ») donnent un film ou un épisode
+  complet et modifiable. Elle suit des règles et des textes écrits à l'avance (`studio/js/histoires.js`).
+- **Éditeur** : 13 décors animés, 12 personnages colorables, 12 actions, dialogues, textes, objets, photos, musiques.
+- **Séries** : la distribution revient à chaque épisode, avec générique et « À suivre… ».
+- **Export** en fichier vidéo avec son, en temps réel : MP4 si le navigateur sait le faire, sinon WebM.
+- **Installation** comme une application (iPhone, iPad, Android, ordinateur) : `studio/installer.html`.
+- Tout reste sur l'appareil (IndexedDB) : pas de compte, de serveur ni de traceur. La sauvegarde dans un fichier permet
+  de changer d'appareil. Sur iPhone, l'application installée et Safari ont chacun leur rangement.
+
+Code dans `studio/js/` : `rendu.js` dessine un instant du film (aperçu, lecture et export l'utilisent tous),
+`seance.js` calcule le minutage, `projet.js` définit et contrôle les données, `export.js` enregistre la vidéo.
+Tout nouveau fichier de `studio/` va dans `FICHIERS_STUDIO` de `sw.js` (`scripts/verifier-sw.sh` le contrôle).
+Les icônes viennent de `studio/icones/logo.svg` (`node scripts/generer-icones-studio.mjs`).
+Le studio n'est pas dans le zip itch.io du jeu.
+
 ## Agent Claude Code
 
 Le dépôt contient un sous-agent Claude Code spécialisé : `.claude/agents/dev-jeu-3d.md`.

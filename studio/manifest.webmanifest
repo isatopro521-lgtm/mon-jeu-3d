@@ -1,0 +1,22 @@
+{
+  "id": "/mon-jeu-3d/studio/",
+  "name": "Fabobine, films et séries animés",
+  "short_name": "Fabobine",
+  "description": "Fabrique tes films, tes séries et tes vidéos animées, avec une machine à histoires. Gratuit, sans compte, même hors ligne.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#7a1236",
+  "theme_color": "#7a1236",
+  "categories": ["entertainment", "photo"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "related_applications": [
+    { "platform": "webapp", "url": "https://isatopro521-lgtm.github.io/mon-jeu-3d/studio/manifest.webmanifest" }
+  ]
+}
